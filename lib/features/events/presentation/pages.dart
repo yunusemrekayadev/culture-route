@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/services.dart';
+import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/events.dart';
 import 'feed.dart';
@@ -19,9 +20,13 @@ class CultureShell extends ConsumerWidget {
     final controller = ref.read(feedProvider.notifier);
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          text.app,
-          style: const TextStyle(fontWeight: FontWeight.w800),
+        titleSpacing: 16,
+        title: Row(
+          children: [
+            const CultureMark(),
+            const SizedBox(width: 10),
+            Flexible(child: Text(text.app, overflow: TextOverflow.ellipsis)),
+          ],
         ),
         actions: [
           IconButton(
@@ -66,16 +71,16 @@ class CultureShell extends ConsumerWidget {
           ];
           return PageBody(
             children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  tab == 0 ? text.heading : text.saved,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -1,
+              if (tab == 0)
+                _Hero(count: events.length)
+              else
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: Text(
+                    text.saved,
+                    style: Theme.of(context).textTheme.headlineMedium,
                   ),
                 ),
-              ),
               if (tab == 0) _Filters(state),
               if (state.issue case final issue?)
                 if (tab == 0 || issue == EventIssue.storage)
@@ -87,7 +92,12 @@ class CultureShell extends ConsumerWidget {
               if (state.loading && tab == 0)
                 LinearProgressIndicator(semanticsLabel: text.loading),
               if (cards.isEmpty && (!state.loading || tab == 1))
-                Text(tab == 0 ? text.empty : text.emptySaved),
+                _Empty(
+                  icon: tab == 0
+                      ? Icons.event_busy_outlined
+                      : Icons.bookmark_border,
+                  message: tab == 0 ? text.empty : text.emptySaved,
+                ),
               if (size.maxWidth < 650)
                 ...cards
               else
@@ -105,10 +115,11 @@ class CultureShell extends ConsumerWidget {
                     ],
                   ),
               if (tab == 0 && state.next != null)
-                OutlinedButton(
+                OutlinedButton.icon(
                   key: const Key('more-events'),
                   onPressed: state.loading ? null : controller.more,
-                  child: Text(text.loaded),
+                  icon: const Icon(Icons.expand_more_rounded),
+                  label: Text(text.loaded),
                 ),
             ],
           );
@@ -137,11 +148,11 @@ class _Filters extends ConsumerWidget {
         children: [
           Wrap(
             spacing: 8,
-            runSpacing: 5,
+            runSpacing: 8,
             children: [
-              OutlinedButton.icon(
+              ActionChip(
                 key: const Key('date-filter'),
-                icon: const Icon(Icons.calendar_today_outlined, size: 17),
+                avatar: const Icon(Icons.calendar_today_outlined, size: 17),
                 label: Text(
                   selectedDay == null
                       ? text.anyDay
@@ -214,6 +225,9 @@ class _Filters extends ConsumerWidget {
               ),
               FilterChip(
                 key: const Key('step-free-filter'),
+                avatar: filter.stepFree
+                    ? null
+                    : const Icon(Icons.accessible_forward, size: 17),
                 label: Text(text.stepFree),
                 selected: filter.stepFree,
                 onSelected: (value) => controller.refresh(
@@ -227,6 +241,9 @@ class _Filters extends ConsumerWidget {
               ),
               FilterChip(
                 key: const Key('captions-filter'),
+                avatar: filter.captions
+                    ? null
+                    : const Icon(Icons.closed_caption_outlined, size: 17),
                 label: Text(text.captions),
                 selected: filter.captions,
                 onSelected: (value) => controller.refresh(
@@ -243,9 +260,10 @@ class _Filters extends ConsumerWidget {
           if (filter.active)
             Align(
               alignment: Alignment.centerLeft,
-              child: TextButton(
+              child: TextButton.icon(
                 onPressed: () => controller.refresh(const EventFilter()),
-                child: Text(text.reset),
+                icon: const Icon(Icons.filter_alt_off_outlined),
+                label: Text(text.reset),
               ),
             ),
         ],
@@ -280,6 +298,7 @@ class DetailPage extends ConsumerWidget {
             const SizedBox(height: 16),
             FilledButton.tonalIcon(
               key: const Key('detail-save'),
+              style: FilledButton.styleFrom(minimumSize: const Size(64, 54)),
               icon: Icon(
                 feed.isSaved(id) ? Icons.bookmark : Icons.bookmark_border,
               ),
@@ -303,6 +322,107 @@ class DetailPage extends ConsumerWidget {
               child: Text(text.retry),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Hero extends StatelessWidget {
+  const _Hero({required this.count});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final palette = context.culture;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: palette.hero,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -28,
+            bottom: -36,
+            child: Icon(
+              Icons.mosque_outlined,
+              size: 150,
+              color: palette.onHero.withValues(alpha: 0.1),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  text.heading,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    color: palette.onHero,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: palette.accent,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
+                    ),
+                    child: Text(
+                      text.eventsFound(count),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: palette.onAccent,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty({required this.icon, required this.message});
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+      child: Column(
+        children: [
+          CircleAvatar(
+            radius: 34,
+            backgroundColor: theme.colorScheme.primaryContainer,
+            child: Icon(
+              icon,
+              size: 32,
+              color: theme.colorScheme.onPrimaryContainer,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     );

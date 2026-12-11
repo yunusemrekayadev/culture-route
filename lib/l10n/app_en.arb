@@ -57,5 +57,18 @@
   "confirmPublish": "Publish this event to the public catalogue?",
   "published": "Event published.",
   "cancel": "Cancel",
-  "retry": "Retry"
+  "retry": "Retry",
+  "preferences": "Preferences",
+  "organizers": "For organizers",
+  "editorSubtitle": "Review and publish your drafts",
+  "eventsFound": "{count, plural, =0{No events} =1{1 event} other{{count} events}}",
+  "about": "About this event",
+  "where": "Where and who",
+  "@eventsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

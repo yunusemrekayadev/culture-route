@@ -93,6 +93,15 @@ class _EditorPageState extends ConsumerState<EditorPage> {
             StatusNotice(issueText(text, issue)),
           if (state.busy) LinearProgressIndicator(semanticsLabel: text.loading),
           if (state.token == null && !state.busy) ...[
+            const SizedBox(height: 12),
+            const Center(child: CultureMark(size: 72)),
+            const SizedBox(height: 16),
+            Text(
+              text.editorSubtitle,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 20),
             if (!controller.demo) ...[
               Text(text.editorHint),
               const SizedBox(height: 12),
@@ -105,33 +114,46 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                 enableSuggestions: false,
                 decoration: InputDecoration(
                   labelText: text.editorToken,
+                  prefixIcon: const Icon(Icons.vpn_key_outlined),
                   counterText: '',
                 ),
               ),
               const SizedBox(height: 12),
             ],
-            FilledButton(
+            FilledButton.icon(
               key: const Key('open-editor'),
+              style: FilledButton.styleFrom(minimumSize: const Size(64, 54)),
               onPressed: _signIn,
-              child: Text(controller.demo ? text.demoEditor : text.signIn),
+              icon: const Icon(Icons.login_rounded),
+              label: Text(controller.demo ? text.demoEditor : text.signIn),
             ),
           ],
           if (state.token != null) ...[
-            Text(
-              text.drafts,
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w800),
-            ),
+            Text(text.drafts, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 10),
             if (!state.busy && state.issue == null && state.drafts.isEmpty)
               Text(text.noDrafts),
             for (final item in state.drafts)
               Card(
+                margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
                   key: ValueKey('draft-${item.id}'),
-                  title: Text(textFor(context, item.title)),
+                  contentPadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+                  leading: CircleAvatar(
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .tertiaryContainer,
+                    child: Icon(
+                      Icons.edit_calendar_outlined,
+                      color: Theme.of(context).colorScheme.onTertiaryContainer,
+                    ),
+                  ),
+                  title: Text(
+                    textFor(context, item.title),
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
                   subtitle: Text(dateFor(context, item.startsAt)),
-                  trailing: const Icon(Icons.arrow_forward),
+                  trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: state.busy ? null : () => _preview(item),
                 ),
               ),
@@ -153,49 +175,76 @@ class SettingsPage extends ConsumerWidget {
       appBar: AppBar(title: Text(text.settings), leading: routeBack(context)),
       body: PageBody(
         children: [
-          DropdownButtonFormField<ThemeMode>(
-            initialValue: appearance.theme,
-            decoration: InputDecoration(labelText: text.appearance),
-            items: [
-              DropdownMenuItem(
-                value: ThemeMode.system,
-                child: Text(text.system),
+          SectionCard(
+            icon: Icons.tune_rounded,
+            title: text.preferences,
+            children: [
+              DropdownButtonFormField<ThemeMode>(
+                initialValue: appearance.theme,
+                decoration: InputDecoration(
+                  labelText: text.appearance,
+                  prefixIcon: const Icon(Icons.palette_outlined),
+                ),
+                borderRadius: BorderRadius.circular(16),
+                items: [
+                  DropdownMenuItem(
+                    value: ThemeMode.system,
+                    child: Text(text.system),
+                  ),
+                  DropdownMenuItem(
+                    value: ThemeMode.light,
+                    child: Text(text.light),
+                  ),
+                  DropdownMenuItem(
+                    value: ThemeMode.dark,
+                    child: Text(text.dark),
+                  ),
+                ],
+                onChanged: (value) async {
+                  if (value != null &&
+                      !await settings.setTheme(value) &&
+                      context.mounted) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(text.storage)));
+                  }
+                },
               ),
-              DropdownMenuItem(value: ThemeMode.light, child: Text(text.light)),
-              DropdownMenuItem(value: ThemeMode.dark, child: Text(text.dark)),
+              const SizedBox(height: 14),
+              DropdownButtonFormField<String>(
+                initialValue: appearance.language,
+                decoration: InputDecoration(
+                  labelText: text.language,
+                  prefixIcon: const Icon(Icons.translate_rounded),
+                ),
+                borderRadius: BorderRadius.circular(16),
+                items: const [
+                  DropdownMenuItem(value: 'en', child: Text('English')),
+                  DropdownMenuItem(value: 'tr', child: Text('Türkçe')),
+                ],
+                onChanged: (value) async {
+                  if (value != null &&
+                      !await settings.setLanguage(value) &&
+                      context.mounted) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(text.storage)));
+                  }
+                },
+              ),
             ],
-            onChanged: (value) async {
-              if (value != null &&
-                  !await settings.setTheme(value) &&
-                  context.mounted) {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(text.storage)));
-              }
-            },
           ),
-          const SizedBox(height: 15),
-          DropdownButtonFormField<String>(
-            initialValue: appearance.language,
-            decoration: InputDecoration(labelText: text.language),
-            items: const [
-              DropdownMenuItem(value: 'en', child: Text('English')),
-              DropdownMenuItem(value: 'tr', child: Text('Türkçe')),
+          SectionCard(
+            icon: Icons.campaign_outlined,
+            title: text.organizers,
+            children: [
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.edit_calendar_outlined),
+                title: Text(text.editor),
+                subtitle: Text(text.editorSubtitle),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push('/editor'),
+              ),
             ],
-            onChanged: (value) async {
-              if (value != null &&
-                  !await settings.setLanguage(value) &&
-                  context.mounted) {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(text.storage)));
-              }
-            },
-          ),
-          const SizedBox(height: 15),
-          ListTile(
-            leading: const Icon(Icons.edit_calendar_outlined),
-            title: Text(text.editor),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/editor'),
           ),
         ],
       ),

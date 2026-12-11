@@ -4,9 +4,35 @@ Culture Route is a bilingual guide to fictional local events in Istanbul. Visito
 
 [![Culture Route CI](https://github.com/yunusemrekayadev/culture-route/actions/workflows/ci.yml/badge.svg)](https://github.com/yunusemrekayadev/culture-route/actions/workflows/ci.yml)
 
-| Discover | Event details |
-| --- | --- |
-| <img src="docs/screenshots/discover.png" alt="Culture Route discovery with event filters and a ceramics workshop card" width="300"> | <img src="docs/screenshots/details.png" alt="Event details with an Istanbul schedule, venue, organizer, and accessibility information" width="300"> |
+## Screenshots
+
+### Light theme
+
+| Discover | Event details | Saved |
+| --- | --- | --- |
+| <img src="docs/screenshots/discover.png" width="200" alt="Discovery with the Bosphorus hero, filter chips, and a photo event card with a date badge"> | <img src="docs/screenshots/details.png" width="200" alt="Event details with the category pill, Istanbul schedule, and about, venue, and access cards"> | <img src="docs/screenshots/saved.png" width="200" alt="Saved events with the film category card"> |
+
+| Settings | Editor sign-in | Event drafts |
+| --- | --- | --- |
+| <img src="docs/screenshots/settings.png" width="200" alt="Settings with preference and organizer section cards"> | <img src="docs/screenshots/editor.png" width="200" alt="Editor sign-in with the app mark and demo button"> | <img src="docs/screenshots/drafts.png" width="200" alt="Editor drafts list"> |
+
+### Dark theme
+
+| Discover | Event details | Saved |
+| --- | --- | --- |
+| <img src="docs/screenshots/discover-dark.png" width="200" alt="Discovery with the Bosphorus hero, filter chips, and a photo event card with a date badge in the dark theme"> | <img src="docs/screenshots/details-dark.png" width="200" alt="Event details with the category pill, Istanbul schedule, and about, venue, and access cards in the dark theme"> | <img src="docs/screenshots/saved-dark.png" width="200" alt="Saved events with the film category card in the dark theme"> |
+
+| Settings | Editor sign-in | Event drafts |
+| --- | --- | --- |
+| <img src="docs/screenshots/settings-dark.png" width="200" alt="Settings with preference and organizer section cards in the dark theme"> | <img src="docs/screenshots/editor-dark.png" width="200" alt="Editor sign-in with the app mark and demo button in the dark theme"> | <img src="docs/screenshots/drafts-dark.png" width="200" alt="Editor drafts list in the dark theme"> |
+
+### Turkish
+
+| Keşfet | Etkinlik ayrıntıları | Kaydedilenler (koyu) | Ayarlar (koyu) |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/discover-tr.png" width="200" alt="Turkish discovery screen"> | <img src="docs/screenshots/details-tr.png" width="200" alt="Turkish event details"> | <img src="docs/screenshots/saved-tr-dark.png" width="200" alt="Turkish saved events in the dark theme"> | <img src="docs/screenshots/settings-tr-dark.png" width="200" alt="Turkish settings in the dark theme"> |
+
+Every screen is also captured as `*-tr.png` and `*-tr-dark.png` in [`docs/screenshots`](docs/screenshots).
 
 ## Features
 
@@ -16,6 +42,15 @@ Culture Route is a bilingual guide to fictional local events in Istanbul. Visito
 - Save public events for offline reference. The app also keeps the last downloaded public catalogue and identifies when it is showing saved data.
 - Review private drafts with a signed organizer token. Only the owning editor can publish an event, and a repeated or competing publish changes the row once.
 - Choose English or Turkish and light, dark, or system appearance. Navigation and the Material 3 layout adapt to narrow screens and text scaling.
+
+## Design and theming
+
+The interface uses Material 3 with a deep Bosphorus teal palette, a warm coral accent, and a distinct color for each event category. All tokens live in [`lib/core/theme.dart`](lib/core/theme.dart).
+
+- `buildCultureTheme(Brightness)` derives the color scheme from a teal seed (`#1F6F78`) with tuned warm surfaces and styles cards, chips, filled inputs, buttons, dropdown menus, the navigation bar, dialogs, and snack bars in one place.
+- The `CulturePalette` theme extension holds the hero gradient, the coral accent, the step-free and captions color, and the workshop, film, music, and exhibition colors. Each token has a light and a dark value, and widgets read them through `context.culture`.
+- Event cards show the photo with a date badge and a category pill, then the time, venue, and access features. The detail page groups the summary, venue and organizer, and access notes into section cards.
+- The app follows the system light or dark mode by default, and Settings can force either one. Every screen is designed for both English and Turkish.
 
 ## Stack and architecture
 

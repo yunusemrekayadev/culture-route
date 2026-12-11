@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
 import 'core/preferences.dart';
+import 'core/theme.dart';
 import 'core/services.dart';
 import 'features/events/presentation/editor_pages.dart';
 import 'features/events/presentation/pages.dart';
@@ -88,30 +89,8 @@ class _CultureRouteAppState extends ConsumerState<CultureRouteApp> {
       supportedLocales: AppLocalizations.supportedLocales,
       locale: Locale(prefs.language),
       themeMode: prefs.theme,
-      theme: _theme(Brightness.light),
-      darkTheme: _theme(Brightness.dark),
+      theme: buildCultureTheme(Brightness.light),
+      darkTheme: buildCultureTheme(Brightness.dark),
     );
   }
-}
-
-ThemeData _theme(Brightness brightness) {
-  final light = brightness == Brightness.light;
-  final colors = ColorScheme.fromSeed(
-    seedColor: const Color(0xff81432e),
-    brightness: brightness,
-    surface: light ? const Color(0xfffcf8ee) : const Color(0xff211b16),
-    secondaryContainer: light
-        ? const Color(0xffeadfca)
-        : const Color(0xff483b2e),
-  );
-  return ThemeData(
-    useMaterial3: true,
-    colorScheme: colors,
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
-    ),
-    cardTheme: CardThemeData(
-      color: light ? const Color(0xfff2ead8) : const Color(0xff2e261e),
-    ),
-  );
 }

@@ -57,5 +57,11 @@
   "confirmPublish": "Bu etkinlik herkese açık listede yayımlansın mı?",
   "published": "Etkinlik yayımlandı.",
   "cancel": "İptal",
-  "retry": "Yeniden dene"
+  "retry": "Yeniden dene",
+  "preferences": "Tercihler",
+  "organizers": "Organizatörler için",
+  "editorSubtitle": "Taslaklarını incele ve yayımla",
+  "eventsFound": "{count, plural, =0{Etkinlik yok} =1{1 etkinlik} other{{count} etkinlik}}",
+  "about": "Etkinlik hakkında",
+  "where": "Yer ve düzenleyen"
 }
